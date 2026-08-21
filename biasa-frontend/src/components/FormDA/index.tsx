@@ -57,6 +57,7 @@ export default function FormDA({ onClose, onSuccess, valeurInitiale, onSubmit: o
   const [lieuxOuvert, setLieuxOuvert] = useState(false)
   const [lieuLibre, setLieuLibre] = useState('')
   const lieuxRef = useRef<HTMLDivElement>(null)
+  const [ligneDesignationOuverte, setLigneDesignationOuverte] = useState<number | null>(null)
 
   // Rôles à vision globale (DOS, DAF, achats, admin...) : voient le
   // catalogue de désignations de tous les services. Les autres (demandeur,
@@ -118,6 +119,23 @@ export default function FormDA({ onClose, onSuccess, valeurInitiale, onSubmit: o
 
   const setLigne = (i: number, k: keyof LigneDAForm, v: string | number) =>
     setForm(f => { const lignes = [...f.lignes]; lignes[i] = { ...lignes[i], [k]: v }; return { ...f, lignes } })
+
+  // Suggestions de désignations déjà connues (catalogue du service + déjà
+  // utilisées), filtrées au fur et à mesure de la saisie — pour encourager à
+  // réutiliser une désignation existante plutôt qu'en retaper une variante
+  // (fautes de frappe, casse différente…) qui finirait par polluer le
+  // catalogue avec plusieurs écritures du même article.
+  const suggestionsDesignation = (texte: string) => {
+    const q = texte.trim().toLowerCase()
+    const source = q ? designations.filter(d => d.toLowerCase().includes(q)) : designations
+    return [...source]
+      .sort((a, b) => {
+        const aDeb = a.toLowerCase().startsWith(q) ? 0 : 1
+        const bDeb = b.toLowerCase().startsWith(q) ? 0 : 1
+        return aDeb - bDeb || a.length - b.length
+      })
+      .slice(0, 8)
+  }
 
   const ajouterLigne = () =>
     setForm(f => ({ ...f, lignes: [...f.lignes, ligneVide(f.lignes.length + 1)] }))
@@ -288,7 +306,7 @@ export default function FormDA({ onClose, onSuccess, valeurInitiale, onSubmit: o
             </div>
 
             <ST>Articles demandés <span style={{ color: '#c0392b' }}>*</span></ST>
-            <div style={{ overflowX: 'auto', marginBottom: 8, border: '1px solid rgba(0,0,0,0.08)', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ overflowX: 'auto', overflowY: 'visible', marginBottom: 8, border: '1px solid rgba(0,0,0,0.08)', borderRadius: 8 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' as const, fontSize: 12.5 }}>
                 <thead>
                   <tr style={{ background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border)' }}>
@@ -301,7 +319,30 @@ export default function FormDA({ onClose, onSuccess, valeurInitiale, onSubmit: o
                   {form.lignes.map((l, i) => (
                     <tr key={i} style={{ background: i % 2 === 0 ? 'var(--bg-primary)' : 'var(--bg-secondary)' }}>
                       <td style={mtd}><span style={{ fontSize: 12.5, color: 'var(--text-muted)', padding: '0 4px' }}>{l.numero_ligne}</span></td>
-                      <td style={mtd}><input value={l.designation} onChange={e => setLigne(i,'designation',e.target.value)} placeholder="Nom complet" list="ac-designations" style={inp} /></td>
+                      <td style={{ ...mtd, position: 'relative' }}>
+                        <input
+                          value={l.designation}
+                          onChange={e => setLigne(i, 'designation', e.target.value)}
+                          onFocus={() => setLigneDesignationOuverte(i)}
+                          onBlur={() => setTimeout(() => setLigneDesignationOuverte(o => o === i ? null : o), 150)}
+                          placeholder="Nom complet"
+                          autoComplete="off"
+                          style={inp}
+                        />
+                        {ligneDesignationOuverte === i && suggestionsDesignation(l.designation).length > 0 && (
+                          <div style={{ position: 'absolute', top: '100%', left: 0, minWidth: 220, marginTop: 2, background: 'var(--bg-primary)', border: '1px solid rgba(0,0,0,0.15)', borderRadius: 6, boxShadow: '0 6px 20px rgba(0,0,0,0.15)', zIndex: 30, maxHeight: 200, overflowY: 'auto' }}>
+                            {suggestionsDesignation(l.designation).map(d => (
+                              <div
+                                key={d}
+                                onMouseDown={e => { e.preventDefault(); setLigne(i, 'designation', d); setLigneDesignationOuverte(null) }}
+                                style={{ padding: '6px 10px', fontSize: 12.5, cursor: 'pointer', color: 'var(--text-primary)' }}
+                              >
+                                {d}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </td>
                       <td style={mtd}><input type="number" min={1} value={l.quantite} onChange={e => setLigne(i,'quantite',Number(e.target.value))} style={{...inp,width:50}} /></td>
                       <td style={mtd}><input value={l.unite} onChange={e => setLigne(i,'unite',e.target.value)} placeholder="Unité…" list="ac-unites" style={inp} /></td>
                       <td style={mtd}><input value={l.stock_actuel} onChange={e => setLigne(i,'stock_actuel',e.target.value)} placeholder="Approx." style={inp} /></td>
@@ -314,7 +355,6 @@ export default function FormDA({ onClose, onSuccess, valeurInitiale, onSubmit: o
               </table>
             </div>
             <button onClick={ajouterLigne} style={{ fontSize: 12.5, color: '#0B3C7A', background: 'none', border: 'none', cursor: 'pointer', padding: '3px 0', marginBottom: 12 }}>+ Ajouter une ligne</button>
-            <datalist id="ac-designations">{designations.map(d => <option key={d} value={d} />)}</datalist>
             <datalist id="ac-unites">{unites.map(u => <option key={u} value={u} />)}</datalist>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: detailsOuvert ? 12 : 4 }}>

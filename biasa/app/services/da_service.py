@@ -161,10 +161,12 @@ async def _enregistrer_designations_catalogue(db: AsyncSession, designations: li
         valeur = (designation or "").strip()
         if not valeur:
             continue
+        # Comparaison insensible à la casse : "Gants Latex" et "gants latex"
+        # ne doivent pas créer deux entrées différentes dans le catalogue.
         result = await db.execute(
             select(ValeurPredéfinie).where(
                 ValeurPredéfinie.categorie == 'designation',
-                ValeurPredéfinie.valeur == valeur,
+                func.lower(ValeurPredéfinie.valeur) == valeur.lower(),
                 (ValeurPredéfinie.service == service) | (ValeurPredéfinie.service.is_(None)),
             )
         )
