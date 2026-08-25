@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import client from '../../api/client'
+import StatutBadge from '../../components/StatutBadge'
 import type { DemandeAchat } from '../../types'
-import { STATUT_LABELS, URGENCE_LABELS, ACTION_LABELS, STATUT_COLORS, URGENCE_COLORS } from '../../types'
+import { URGENCE_LABELS, ACTION_LABELS, URGENCE_COLORS } from '../../types'
 import { useAuthStore } from '../../store/auth'
 
 const fmtD = (d: string) => new Date(d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
 const fmt = (d: string) => new Date(d).toLocaleString('fr-FR')
 const tdS: React.CSSProperties = { fontSize: 13.5, padding: '9px 12px', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' as const }
-const dotColor = (s: string) => STATUT_COLORS[s as keyof typeof STATUT_COLORS] || '#888'
 
 function dansLaPeriode(dateStr: string, periode: string): boolean {
   if (periode === 'tout') return true
@@ -117,10 +117,7 @@ export default function HistoriqueValidationsPage() {
                         <td style={tdS}>{da.service_demandeur}</td>
                         <td style={tdS}><span style={{ color: URGENCE_COLORS[da.urgence], fontWeight: 600 }}>{URGENCE_LABELS[da.urgence]}</span></td>
                         <td style={tdS}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, color: dotColor(da.statut), fontWeight: 600 }}>
-                            <span style={{ width: 6, height: 6, borderRadius: '50%', background: dotColor(da.statut) }} />
-                            {STATUT_LABELS[da.statut]}
-                          </span>
+                          <StatutBadge statut={da.statut} taille="petit" />
                         </td>
                         <td style={tdS}>
                           {monAction ? (

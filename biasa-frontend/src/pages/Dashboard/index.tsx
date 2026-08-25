@@ -3,15 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../../store/auth'
 import { demandesApi } from '../../api/demandes'
 import type { DemandeAchat } from '../../types'
-import { STATUT_LABELS, STATUT_COLORS } from '../../types'
+import StatutBadge from '../../components/StatutBadge'
 import FormDA from '../../components/FormDA'
 
 const fmt = (d: string) => new Date(d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
-const dotColor = (s: string) => STATUT_COLORS[s as keyof typeof STATUT_COLORS] || '#888'
 
 function Stat({ label, value, color = '#0B3C7A' }: { label: string; value: number; color?: string }) {
   return (
-    <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 8, padding: '14px 16px' }}>
+    <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 1px 4px rgba(11,60,122,0.05)', padding: '14px 16px' }}>
       <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 6 }}>{label}</div>
       <div style={{ fontSize: 25.5, fontWeight: 600, color }}>{value}</div>
     </div>
@@ -78,7 +77,7 @@ export default function DashboardPage() {
 
         {/* Votre rôle dans le circuit */}
         {role && ROLE_EXPLICATIONS[role] && (
-          <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 8, padding: '12px 14px', marginBottom: 16 }}>
+          <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 1px 4px rgba(11,60,122,0.05)', padding: '12px 14px', marginBottom: 16 }}>
             <div style={{ fontSize: 11.5, fontWeight: 600, color: '#0B3C7A', textTransform: 'uppercase' as const, letterSpacing: '1px', marginBottom: 4 }}>Votre rôle dans le circuit</div>
             <div style={{ fontSize: 13.5, color: '#1a2733', lineHeight: 1.5 }}>{ROLE_EXPLICATIONS[role]}</div>
           </div>
@@ -106,7 +105,7 @@ export default function DashboardPage() {
         <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
 
           {/* Dernières demandes */}
-          <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+          <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 1px 4px rgba(11,60,122,0.05)', overflow: 'hidden' }}>
             <div style={{ padding: '11px 14px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ fontSize: 13.5, fontWeight: 500, color: '#0B3C7A' }}>Dernières demandes</div>
               <button onClick={() => navigate('/mes-demandes')} style={{ fontSize: 12.5, color: '#0B3C7A', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>Voir tout →</button>
@@ -119,10 +118,7 @@ export default function DashboardPage() {
                     <div style={{ fontSize: 13.5, fontWeight: 500, color: '#0B3C7A' }}>{da.numero}</div>
                     <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 1 }}>{fmt(da.date_demande)}</div>
                   </div>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, color: dotColor(da.statut), fontWeight: 600 }}>
-                    <span style={{ width: 5, height: 5, borderRadius: '50%', background: dotColor(da.statut), flexShrink: 0 }} />
-                    {STATUT_LABELS[da.statut]}
-                  </span>
+                  <StatutBadge statut={da.statut} taille="petit" />
                 </div>
               ))
             }
@@ -133,7 +129,7 @@ export default function DashboardPage() {
 
             {/* Actions rapides - demandeur */}
             {role === 'demandeur' && (
-              <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 8, padding: '14px' }}>
+              <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 1px 4px rgba(11,60,122,0.05)', padding: '14px' }}>
                 <div style={{ fontSize: 13.5, fontWeight: 500, color: '#0B3C7A', marginBottom: 10 }}>Actions rapides</div>
                 <button onClick={() => setShowForm(true)} style={{ width: '100%', padding: '10px 12px', fontSize: 13.5, border: '1px solid #0B3C7A', borderRadius: 7, background: '#0B3C7A', color: '#fff', cursor: 'pointer', fontWeight: 500, textAlign: 'left' as const, marginBottom: 6 }}>
                   + Nouvelle demande d'achat
@@ -146,7 +142,7 @@ export default function DashboardPage() {
 
             {/* DA à valider */}
             {(role === 'responsable' || role === 'daf' || role === 'acheteur') && (
-              <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+              <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 1px 4px rgba(11,60,122,0.05)', overflow: 'hidden' }}>
                 <div style={{ padding: '11px 14px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ fontSize: 13.5, fontWeight: 500, color: '#0B3C7A' }}>
                     {role === 'acheteur' ? 'DA approuvées' : 'En attente'}
@@ -172,7 +168,7 @@ export default function DashboardPage() {
 
             {/* Admin — vue globale */}
             {role === 'admin' && (
-              <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+              <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 1px 4px rgba(11,60,122,0.05)', overflow: 'hidden' }}>
                 <div style={{ padding: '11px 14px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ fontSize: 13.5, fontWeight: 500, color: '#0B3C7A' }}>DA en attente</div>
                   <button onClick={() => navigate('/a-valider')} style={{ fontSize: 12.5, color: '#0B3C7A', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>Voir tout →</button>
@@ -183,10 +179,7 @@ export default function DashboardPage() {
                       <div style={{ fontSize: 13.5, fontWeight: 500, color: '#0B3C7A' }}>{da.numero}</div>
                       <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 1 }}>{da.demandeur?.prenom} {da.demandeur?.nom}</div>
                     </div>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, color: dotColor(da.statut), fontWeight: 600 }}>
-                      <span style={{ width: 5, height: 5, borderRadius: '50%', background: dotColor(da.statut), flexShrink: 0 }} />
-                      {STATUT_LABELS[da.statut]}
-                    </span>
+                    <StatutBadge statut={da.statut} taille="petit" />
                   </div>
                 ))}
               </div>

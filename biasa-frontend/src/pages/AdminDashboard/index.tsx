@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import client from '../../api/client'
+import StatutBadge from '../../components/StatutBadge'
 import type { DemandeAchat } from '../../types'
-import { STATUT_LABELS, URGENCE_LABELS, STATUT_COLORS, URGENCE_COLORS } from '../../types'
+import { URGENCE_LABELS, URGENCE_COLORS } from '../../types'
 
 interface Stats {
   total_users: number
@@ -40,7 +41,6 @@ const fmtMois = (cle: string) => {
 }
 
 const fmtD = (d: string) => new Date(d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
-const dotColor = (s: string) => STATUT_COLORS[s as keyof typeof STATUT_COLORS] || '#888'
 
 const tdS: React.CSSProperties = { fontSize: 13.5, padding: '8px 12px', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' as const }
 const card: React.CSSProperties = { background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', marginBottom: 12 }
@@ -122,10 +122,7 @@ export default function AdminDashboardPage() {
                     <td style={tdS}>{da.service_demandeur}</td>
                     <td style={tdS}>{fmtD(da.date_demande)}</td>
                     <td style={tdS}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, color: dotColor(da.statut), fontWeight: 600 }}>
-                        <span style={{ width: 5, height: 5, borderRadius: '50%', background: dotColor(da.statut) }} />
-                        {STATUT_LABELS[da.statut]}
-                      </span>
+                      <StatutBadge statut={da.statut} taille="petit" />
                     </td>
                   </tr>
                 ))}

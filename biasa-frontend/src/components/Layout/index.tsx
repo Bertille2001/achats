@@ -200,12 +200,6 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-  const dot = (active: boolean) => ({
-    width: 5, height: 5, borderRadius: '50%',
-    background: active ? '#0B3C7A' : '#d4d4d0',
-    flexShrink: 0,
-  } as React.CSSProperties)
-
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-secondary)', position: 'relative' }}>
 
@@ -247,23 +241,23 @@ export default function Layout({ children }: { children: ReactNode }) {
 
         {/* Nav */}
         <nav style={{ padding: '8px', flex: 1, overflowY: 'auto' as const, minHeight: 0 }}>
-          <NavItem to="/" label="Tableau de bord" dot={dot} exact />
-          <NavItem to="/mes-demandes" label="Mes demandes" dot={dot} />
+          <NavItem to="/" label="Tableau de bord" icone="accueil" exact />
+          <NavItem to="/mes-demandes" label="Mes demandes" icone="document" />
 
           {/* Rejetées — accès direct pour tous, sauf l'acheteur qui a sa propre
               entrée plus bas (vue "Toutes les DA", données de tout le circuit) */}
           {!(estAcheteur && !estAdmin) && (
-            <NavItem to="/mes-demandes?statut=rejetee" label="Rejetées" dot={dot} />
+            <NavItem to="/mes-demandes?statut=rejetee" label="Rejetées" icone="croix" />
           )}
 
           {/* Messagerie — toujours visible, badge si non lus */}
-          <NavItem to="/mes-demandes?vue=messagerie" label="Messagerie" dot={dot} badge={nbMessages > 0 ? nbMessages : undefined} badgeCouleur="#c0392b" />
+          <NavItem to="/mes-demandes?vue=messagerie" label="Messagerie" icone="message" badge={nbMessages > 0 ? nbMessages : undefined} badgeCouleur="#c0392b" />
 
           {(estValidateur || (estAcheteur && !estAdmin)) && (
             <NavItem
               to="/a-valider"
               label={estAcheteur && !estAdmin ? 'Toutes les DA' : 'À valider'}
-              dot={dot}
+              icone="validation"
               badge={nbAValider}
               badgeCouleur="#e24b4a"
             />
@@ -274,32 +268,32 @@ export default function Layout({ children }: { children: ReactNode }) {
               propres demandes) */}
           {(estAcheteur && !estAdmin) && (
             <>
-              <NavItem to="/a-valider?statut=receptions" label="Réceptions" dot={dot} />
-              <NavItem to="/a-valider?statut=rejetee" label="Rejetées" dot={dot} />
+              <NavItem to="/a-valider?statut=receptions" label="Réceptions" icone="colis" />
+              <NavItem to="/a-valider?statut=rejetee" label="Rejetées" icone="croix" />
             </>
           )}
 
-          {(estAcheteur || estPharmacien) && <NavItem to="/pharmacie" label="Pharmacie" dot={dot} />}
+          {(estAcheteur || estPharmacien) && <NavItem to="/pharmacie" label="Pharmacie" icone="pharmacie" />}
 
-          {estValidateur && <NavItem to="/historique-validations" label="Historique" dot={dot} />}
+          {estValidateur && <NavItem to="/historique-validations" label="Historique" icone="horloge" />}
           {estValidateur && (
             <NavItem
               to="/code-signature"
               label={utilisateur?.code_signature_defini ? 'Code de signature' : '⚠ Code de signature'}
-              dot={dot}
+              icone="cle"
             />
           )}
 
           {estAdmin && (
             <>
               <div style={{ fontSize: 10.5, color: '#c4c4be', padding: '12px 10px 4px', letterSpacing: '0.8px', textTransform: 'uppercase' as const }}>Administration</div>
-              <NavItem to="/admin" label="Tableau de bord" dot={dot} />
-              <NavItem to="/admin/toutes-da" label="Toutes les DA / Rapports" dot={dot} />
-              <NavItem to="/gestion-users" label="Utilisateurs" dot={dot} badge={nbMdpOublies > 0 ? nbMdpOublies : undefined} badgeCouleur="#c0392b" />
-              <NavItem to="/parametres" label="Paramètres" dot={dot} />
-              <NavItem to="/config-email" label="Config. email" dot={dot} />
-              <NavItem to="/journal-audit" label="Journal d'audit" dot={dot} />
-              <NavItem to="/services" label="Services" dot={dot} />
+              <NavItem to="/admin" label="Tableau de bord" icone="accueil" />
+              <NavItem to="/admin/toutes-da" label="Toutes les DA / Rapports" icone="graphique" />
+              <NavItem to="/gestion-users" label="Utilisateurs" icone="utilisateurs" badge={nbMdpOublies > 0 ? nbMdpOublies : undefined} badgeCouleur="#c0392b" />
+              <NavItem to="/parametres" label="Paramètres" icone="reglages" />
+              <NavItem to="/config-email" label="Config. email" icone="mail" />
+              <NavItem to="/journal-audit" label="Journal d'audit" icone="liste" />
+              <NavItem to="/services" label="Services" icone="batiment" />
             </>
           )}
         </nav>
@@ -450,8 +444,52 @@ function IconLogOut() {
   )
 }
 
-function NavItem({ to, label, dot, badge, badgeCouleur = '#e24b4a', exact }: {
-  to: string; label: string; dot: (active: boolean) => React.CSSProperties; badge?: number; badgeCouleur?: string; exact?: boolean
+type NomIcone =
+  | 'accueil' | 'document' | 'croix' | 'message' | 'validation' | 'colis'
+  | 'pharmacie' | 'horloge' | 'cle' | 'graphique' | 'utilisateurs' | 'reglages'
+  | 'mail' | 'liste' | 'batiment'
+
+// Icônes de navigation — traits fins monochromes (currentColor), dans le
+// même esprit que le reste de l'appli : sobre, pas de couleurs criardes,
+// juste de quoi repérer chaque section d'un coup d'œil.
+function NavIcon({ nom }: { nom: NomIcone }) {
+  const props = { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, style: { flexShrink: 0 } }
+  switch (nom) {
+    case 'accueil':
+      return <svg {...props}><path d="M3 9.5 12 3l9 6.5" /><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10" /></svg>
+    case 'document':
+      return <svg {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="16" y2="17" /></svg>
+    case 'croix':
+      return <svg {...props}><circle cx="12" cy="12" r="9" /><line x1="9" y1="9" x2="15" y2="15" /><line x1="15" y1="9" x2="9" y2="15" /></svg>
+    case 'message':
+      return <svg {...props}><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+    case 'validation':
+      return <svg {...props}><polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+    case 'colis':
+      return <svg {...props}><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="M3.3 7 12 12l8.7-5" /><line x1="12" y1="22" x2="12" y2="12" /></svg>
+    case 'pharmacie':
+      return <svg {...props}><rect x="9" y="2" width="6" height="20" rx="1.5" /><rect x="2" y="9" width="20" height="6" rx="1.5" /></svg>
+    case 'horloge':
+      return <svg {...props}><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15 14" /></svg>
+    case 'cle':
+      return <svg {...props}><circle cx="8" cy="15" r="4" /><path d="M10.85 12.15 19 4" /><path d="M16 7l2 2" /><path d="M13 10l2 2" /></svg>
+    case 'graphique':
+      return <svg {...props}><line x1="6" y1="20" x2="6" y2="12" /><line x1="12" y1="20" x2="12" y2="6" /><line x1="18" y1="20" x2="18" y2="14" /></svg>
+    case 'utilisateurs':
+      return <svg {...props}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+    case 'reglages':
+      return <svg {...props}><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></svg>
+    case 'mail':
+      return <svg {...props}><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" /><polyline points="22 6 12 13 2 6" /></svg>
+    case 'liste':
+      return <svg {...props}><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+    case 'batiment':
+      return <svg {...props}><rect x="4" y="3" width="9" height="18" /><rect x="15" y="9" width="5" height="12" /><line x1="7" y1="7.5" x2="7" y2="7.51" /><line x1="10" y1="7.5" x2="10" y2="7.51" /><line x1="7" y1="11.5" x2="7" y2="11.51" /><line x1="10" y1="11.5" x2="10" y2="11.51" /></svg>
+  }
+}
+
+function NavItem({ to, label, icone, badge, badgeCouleur = '#e24b4a', exact }: {
+  to: string; label: string; icone: NomIcone; badge?: number; badgeCouleur?: string; exact?: boolean
 }) {
   // React Router's NavLink only compares pathnames, so it ignores the query
   // string entirely — "Mes demandes" (/mes-demandes), "Rejetées"
@@ -477,8 +515,8 @@ function NavItem({ to, label, dot, badge, badgeCouleur = '#e24b4a', exact }: {
         textDecoration: 'none', margin: '1px 0', gap: 8,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={dot(isActive)} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+        <span style={{ color: isActive ? '#0B3C7A' : '#8592a6', display: 'flex' }}><NavIcon nom={icone} /></span>
         <span>{label}</span>
       </div>
       {badge != null && badge > 0 && (

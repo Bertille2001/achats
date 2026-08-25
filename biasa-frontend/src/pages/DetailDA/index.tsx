@@ -3,14 +3,14 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { demandesApi, servicesApi } from '../../api/demandes'
 import { useAuthStore } from '../../store/auth'
 import type { DemandeAchat, FichierDA } from '../../types'
-import { STATUT_LABELS, URGENCE_LABELS, MOTIF_LABELS, ACTION_LABELS, STATUT_COLORS, URGENCE_COLORS, LABEL_TYPE_DA } from '../../types'
+import { URGENCE_LABELS, MOTIF_LABELS, ACTION_LABELS, URGENCE_COLORS, LABEL_TYPE_DA } from '../../types'
 import client from '../../api/client'
+import StatutBadge from '../../components/StatutBadge'
 import { afficherAlerte } from '../../store/modal'
 
 const fmt = (d: string) => new Date(d).toLocaleString('fr-FR')
 const fmtD = (d: string) => new Date(d).toLocaleDateString('fr-FR')
 const mtd: React.CSSProperties = { fontSize: 13.5, padding: '7px 8px', borderBottom: '1px solid var(--border)' }
-const dotColor = (s: string) => STATUT_COLORS[s as keyof typeof STATUT_COLORS] || '#888'
 
 function Tag({ children }: { children: React.ReactNode }) {
   return <span style={{ fontSize: 11.5, padding: '2px 7px', border: '1px solid var(--border)', borderRadius: 5, color: 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{children}</span>
@@ -449,10 +449,7 @@ export default function DetailDAPage() {
               <span style={{ color: URGENCE_COLORS[da.urgence], fontWeight: 600 }}>{URGENCE_LABELS[da.urgence]}</span>
             </Tag>
             <Tag>{MOTIF_LABELS[da.motif]}</Tag>
-            <Tag>
-              <span style={{ width: 5, height: 5, borderRadius: '50%', background: dotColor(da.statut) }} />
-              <span style={{ color: dotColor(da.statut), fontWeight: 600 }}>{STATUT_LABELS[da.statut]}</span>
-            </Tag>
+            <StatutBadge statut={da.statut} />
             <span
               onClick={() => { discussionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); messageInputRef.current?.focus() }}
               style={{

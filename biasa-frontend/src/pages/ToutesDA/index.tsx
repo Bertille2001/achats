@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import BadgeMessages from '../../components/BadgeMessages'
+import StatutBadge from '../../components/StatutBadge'
 import { useNavigate } from 'react-router-dom'
 import client from '../../api/client'
 import type { DemandeAchat } from '../../types'
@@ -295,10 +296,7 @@ export default function ToutesDaPage() {
                       <td style={tdS}>{MOTIF_LABELS[da.motif]}</td>
                       <td className="no-print" style={tdS}><span style={{ color: URGENCE_COLORS[da.urgence], fontWeight: 600 }}>{URGENCE_LABELS[da.urgence]}</span></td>
                       <td style={tdS}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, color: dotColor(da.statut), fontWeight: 600 }}>
-                          <span style={{ width: 5, height: 5, borderRadius: '50%', background: dotColor(da.statut) }} />
-                          {STATUT_LABELS[da.statut]}
-                        </span>
+                        <StatutBadge statut={da.statut} taille="petit" />
                       </td>
                       <td style={tdS}>{da.montant_total_commande ? fmtMontant(da.montant_total_commande) : <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' as const }}>Non commandé</span>}</td>
                       <td className="no-print" style={tdS}>{da.fichiers.length > 0 ? `${da.fichiers.length} fichier(s)` : <span style={{ color: 'var(--text-muted)' }}>Aucun</span>}</td>
