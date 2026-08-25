@@ -37,7 +37,7 @@ const fmtRelatif = (iso: string) => {
 
 const ROLES: Role[] = ['demandeur', 'responsable', 'daf', 'acheteur', 'pharmacien', 'admin']
 const ROLE_LABELS: Record<Role, string> = {
-  demandeur: 'Demandeur', responsable: 'DOS', daf: 'DAF',
+  demandeur: 'Demandeur', responsable: 'Directeur des Opérations et des Services (DOS)', daf: 'Directeur Administratif et Financier (DAF)',
   acheteur: 'Acheteur', pharmacien: 'Pharmacien', admin: 'Admin',
 }
 
