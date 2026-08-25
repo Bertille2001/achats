@@ -6,12 +6,15 @@
   --blue:       #0B3C7A;
   --blue-dark:  #003580;
 
-  /* Fonds */
-  --bg-page:    #c3d9f2;   /* fond global — bleu plus soutenu pour que les cartes blanches se détachent */
+  /* Fonds — presque tout blanc/gris très clair ; la couleur vient des
+     accents (sidebar, badges, boutons), pas du fond, et les cartes se
+     détachent par une bordure + une ombre douce plutôt que par contraste
+     de teinte. */
+  --bg-page:    #f4f6f9;   /* fond global, gris très clair */
   --bg-primary: #ffffff;   /* cartes, panneaux */
-  --bg-secondary: #dbe9fa; /* fonds secondaires, en-têtes de tableau */
-  --bg-input:   #f4f8fc;   /* fond des champs de saisie */
-  --bg-hover:   #e2eef8;   /* survol d'une ligne */
+  --bg-secondary: #f7f9fb; /* fonds secondaires, en-têtes de tableau */
+  --bg-input:   #f6f8fa;   /* fond des champs de saisie */
+  --bg-hover:   #eef3f8;   /* survol d'une ligne */
 
   /* Bordures */
   --border:     rgba(11,60,122,0.14);
