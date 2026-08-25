@@ -1,4 +1,4 @@
-"""Insère les listes de services et de postes prédéfinis dans la table
+"""Insère les listes officielles de services et de postes dans la table
 valeurs_predefinies, pour qu'ils apparaissent tout de suite dans les
 suggestions (autocomplétion) du formulaire de demande d'achat et dans la
 page Paramètres — sans attendre qu'ils soient saisis manuellement une
@@ -9,106 +9,123 @@ première fois.
     source venv/bin/activate   # ou l'environnement utilisé
     python seed_valeurs.py
 
-Peut être relancé sans risque : les valeurs déjà présentes sont ignorées.
+REMPLACE entièrement les anciennes listes 'service' et 'poste' (supprimées
+puis réinsérées) — pensé pour le vrai démarrage avec les listes officielles
+ci-dessous, pas pour un ajout incrémental au-dessus d'anciennes valeurs
+approximatives.
 """
 import asyncio
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from app.db.session import AsyncSessionLocal
 from app.models.models import ValeurPredéfinie
 
 SERVICES = [
-    "Bloc opératoire et salle d'Endoscopie",
+    "Anesthésie-Bloc opératoire-Salle d'endoscopie",
+    "Bilans de santé & Services Interentreprises",
     "Centre de Fertilité",
-    "Comptabilité",
-    "Contrôle de gestion",
-    "Gynecologie-obstétrique et Maternité",
-    "Hospitalisation Adultes et Soins à Domicile",
-    "Imagerie Médicale",
-    "Laboratoire de Biologie Médicales",
-    "Moyens Généraux",
-    "Pédiatrie et Néonatologie",
+    "Contrôle de Gestion",
+    "Gynécologie-Obstétrique - Maternité",
+    "Hospitalisation & Soins à domicile",
+    "Imagerie médicale",
+    "Laboratoire de Biologie Médicale",
+    "Pédiatrie & Néonatologie",
     "Pharmacie",
-    "Bilan de santé et Services Interentreprises",
-    "Service des ressources humaines",
-    "Service informatique",
-    "Service Portes Consultations et soins externes",
+    "Service des Moyens Généraux",
+    "Service Finance & Comptabilité",
+    "Service Porte, Consultations et Soins externes",
+    "Service Ressources Humaines",
+    "Système d'information et Maintenance",
     "Urgences et Soins Intensifs",
 ]
 
 POSTES = [
+    "Agent de facturation",
     "Agent de propreté",
-    "Agent de sécurité",
     "Aide-comptable",
     "Aide-soignant",
     "Archiviste",
+    "ARM UF Pédiatrie et Néonatologie",
+    "Assistante du Directeur des Affaires Médicales et des Soins",
+    "Assistante du Responsable Qualité",
+    "Assistante RH",
+    "Assistant Responsable Médecin UF Anesthésie-Bloc opératoire-Salle d'endoscopie",
+    "Assistant Responsable Médecin UF bilan de santé et services inter entreprises",
+    "Assistant Responsable Médecin UF centre de Fertilité",
+    "Assistant Responsable Médecin UF Laboratoire de Biologie Médicale",
+    "Assistant Responsable Médecin UF Pharmacie",
+    "Assistant Responsable Médecin UF Radiologie et imagerie médicale",
+    "Assistant Responsable Médecin UF Service Porte consultation soins externes",
     "Auxilliaire de Pharmacie",
     "Blanchisseur",
-    "Cadre administratif",
     "Caissière principale",
+    "Chargé de communication",
+    "Chargé d'hygiène et assainissement",
+    "Chargée des admissions",
     "Chauffeur",
-    "Chef Comptable",
-    "Chef division facturation",
+    "Chef Cellule Achats",
+    "Chef division Facturation",
     "Chef division recouvrement",
+    "Cheffe Service des Ressources Humaines",
+    "Chef service Facturation et recouvrement",
+    "Chef Service Finance et Comptabilité",
     "Comptable",
     "Contrôleur de gestion",
-    "Chargé de communication",
     "Cuisinier",
     "Directeur Administratif et Financier",
-    "Directeur Financier et Comptable",
-    "Agent de facturation",
-    "Gestionnaire des ressources humaines",
-    "IDE",
+    "Directeur des Affaires Médicales et des Soins",
+    "Directeur des Opérations",
     "Infirmier Auxilliaire",
-    "Infirmier-Assistant en Santé Sécurité au Travail",
-    "ARM UF bilan de santé et services inter entreprises",
+    "Infirmier Diplômé d'Etat",
+    "Infirmière Auxilliaire",
     "Informaticien",
-    "ITAMB",
+    "Informaticien spécialisé en maintenance et reseau",
+    "Ingénieur des Travaux en Analyses Médicales et Biologiques",
     "Kinésithérapeute",
-    "Médecin spécialiste",
+    "Médecin Chirurgien-Orthopédiste Traumatologue",
     "Médecin généraliste",
+    "Médecin généraliste (en formation)",
+    "Médecin Gynecologue-Obstétricien",
     "Nutritionniste diététicienne",
     "Pharmacienne",
+    "Responsable des hôtesses",
     "Responsable du Magasin",
-    "Responsable Hygiène et Assainissement",
+    "Responsable Médecin UF Bilan de santé et Services Interentreprises",
+    "Responsable Médecin UF Pédiatrie et Néonatologie",
+    "Responsable Qualité",
     "Sage-femme d'Etat",
     "Secrétaire",
     "Secrétaire-Hôtesse",
+    "Secrétaire LMB",
     "Standardiste",
     "Technicien Biomedical",
     "Technicien Polyvalent",
-    "TSAMB",
-    "TSAR",
-    "TSRIM",
+    "Technicien Supérieur d'Anesthésie et Réanimation",
+    "Technicien Supérieur en Analyses Médicales et Biologiques",
+    "Technicien Supérieur en Radiologie et Imagerie Médicale",
 ]
 
 
-async def inserer(db, categorie: str, valeurs: list[str]) -> tuple[int, int]:
-    ajoutes, ignores = 0, 0
+async def remplacer(db, categorie: str, valeurs: list[str]) -> int:
+    await db.execute(delete(ValeurPredéfinie).where(ValeurPredéfinie.categorie == categorie))
+    ajoutes = 0
+    vues = set()
     for v in valeurs:
         v = v.strip()
-        if not v:
+        if not v or v.lower() in vues:
             continue
-        existe = await db.execute(
-            select(ValeurPredéfinie).where(
-                ValeurPredéfinie.categorie == categorie,
-                ValeurPredéfinie.valeur == v,
-            )
-        )
-        if existe.scalar_one_or_none():
-            ignores += 1
-            continue
+        vues.add(v.lower())
         db.add(ValeurPredéfinie(categorie=categorie, valeur=v))
         ajoutes += 1
-    return ajoutes, ignores
+    return ajoutes
 
 
 async def main():
     async with AsyncSessionLocal() as db:
-        a1, i1 = await inserer(db, 'service', SERVICES)
-        a2, i2 = await inserer(db, 'poste', POSTES)
+        a1 = await remplacer(db, 'service', SERVICES)
+        a2 = await remplacer(db, 'poste', POSTES)
         await db.commit()
-        print(f"Services : {a1} ajoutés, {i1} déjà présents.")
-        print(f"Postes   : {a2} ajoutés, {i2} déjà présents.")
+        print(f"Services : {a1} insérés (anciennes valeurs remplacées).")
+        print(f"Postes   : {a2} insérés (anciennes valeurs remplacées).")
 
 
 if __name__ == '__main__':
