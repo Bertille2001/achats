@@ -319,36 +319,51 @@ export default function Layout({ children }: { children: ReactNode }) {
               <div style={{ fontSize: 11.5, color: 'var(--text-muted)', textTransform: 'capitalize' as const }}>{utilisateur?.role}</div>
             </div>
           </div>
-          <button
-            onClick={basculerSon}
-            title={sonActif ? "Couper le son d'alerte (nouvelle DA, message...)" : "Activer le son d'alerte (nouvelle DA, message...)"}
-            style={{
-              width: '100%', padding: '5px 8px', fontSize: 12, fontWeight: 500, marginBottom: 6,
-              border: '1px solid var(--border)', borderRadius: 6,
-              background: sonActif ? '#eaf6ee' : 'transparent',
-              color: sonActif ? '#1e8f5f' : 'var(--text-secondary)',
-              cursor: 'pointer',
-            }}
-          >
-            {sonActif ? '🔊 Son des alertes activé' : '🔇 Son des alertes coupé'}
-          </button>
-          {etatNotifs !== 'indisponibles' && (
+          <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
             <button
-              onClick={basculerNotifications}
-              disabled={chargementNotifs}
-              title={etatNotifs === 'actives' ? 'Désactiver les notifications de message sur ce poste' : 'Activer les notifications de message sur ce poste'}
+              onClick={basculerSon}
+              title={sonActif ? "Couper le son d'alerte (nouvelle DA, message...)" : "Activer le son d'alerte (nouvelle DA, message...)"}
               style={{
-                width: '100%', padding: '5px 8px', fontSize: 12, fontWeight: 500, marginBottom: 6,
-                border: '1px solid var(--border)', borderRadius: 6,
-                background: etatNotifs === 'actives' ? '#eaf6ee' : 'transparent',
-                color: etatNotifs === 'actives' ? '#1e8f5f' : 'var(--text-secondary)',
-                cursor: chargementNotifs ? 'wait' : 'pointer',
+                flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+                padding: '7px 4px', fontSize: 11, fontWeight: 500,
+                border: `1px solid ${sonActif ? 'rgba(11,60,122,0.28)' : 'var(--border)'}`, borderRadius: 7,
+                background: sonActif ? 'var(--bg-secondary)' : 'transparent',
+                color: sonActif ? 'var(--accent)' : 'var(--text-muted)',
+                cursor: 'pointer',
               }}
             >
-              {chargementNotifs ? '…' : etatNotifs === 'actives' ? '🔔 Notifications activées' : '🔕 Activer les notifications'}
+              <IconVolume off={!sonActif} />
+              Son
             </button>
-          )}
-          <button onClick={() => setConfirmLogout(true)} style={{ width: '100%', padding: '5px 8px', fontSize: 12.5, fontWeight: 600, border: '1px solid #f0b8b3', borderRadius: 6, background: '#fcebeb', cursor: 'pointer', color: '#a32d2d' }}>
+            {etatNotifs !== 'indisponibles' && (
+              <button
+                onClick={basculerNotifications}
+                disabled={chargementNotifs}
+                title={etatNotifs === 'actives' ? 'Désactiver les notifications de message sur ce poste' : 'Activer les notifications de message sur ce poste'}
+                style={{
+                  flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
+                  padding: '7px 4px', fontSize: 11, fontWeight: 500,
+                  border: `1px solid ${etatNotifs === 'actives' ? 'rgba(11,60,122,0.28)' : 'var(--border)'}`, borderRadius: 7,
+                  background: etatNotifs === 'actives' ? 'var(--bg-secondary)' : 'transparent',
+                  color: etatNotifs === 'actives' ? 'var(--accent)' : 'var(--text-muted)',
+                  cursor: chargementNotifs ? 'wait' : 'pointer',
+                }}
+              >
+                <IconBell off={etatNotifs !== 'actives'} />
+                {chargementNotifs ? '…' : 'Alertes'}
+              </button>
+            )}
+          </div>
+          <button
+            onClick={() => setConfirmLogout(true)}
+            style={{
+              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              padding: '7px 8px', fontSize: 12, fontWeight: 500,
+              border: '1px solid var(--border)', borderRadius: 7,
+              background: 'transparent', cursor: 'pointer', color: '#a3403d',
+            }}
+          >
+            <IconLogOut />
             Déconnexion
           </button>
         </div>
@@ -393,6 +408,45 @@ export default function Layout({ children }: { children: ReactNode }) {
         </main>
       </div>
     </div>
+  )
+}
+
+function IconVolume({ off }: { off?: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      <polygon points="3 9 3 15 8 15 13 20 13 4 8 9 3 9" fill="currentColor" stroke="none" />
+      {!off ? (
+        <>
+          <path d="M16.2 8.8a5 5 0 0 1 0 6.4" />
+          <path d="M18.8 6.2a9 9 0 0 1 0 11.6" />
+        </>
+      ) : (
+        <>
+          <line x1="16" y1="9" x2="21.5" y2="14.5" />
+          <line x1="21.5" y1="9" x2="16" y2="14.5" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+function IconBell({ off }: { off?: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      {off && <line x1="3" y1="3" x2="21" y2="21" />}
+    </svg>
+  )
+}
+
+function IconLogOut() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
   )
 }
 
