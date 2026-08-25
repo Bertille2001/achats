@@ -7,9 +7,9 @@
   --blue-dark:  #003580;
 
   /* Fonds */
-  --bg-page:    #dce8f5;   /* fond global légèrement bleuté */
+  --bg-page:    #c3d9f2;   /* fond global — bleu plus soutenu pour que les cartes blanches se détachent */
   --bg-primary: #ffffff;   /* cartes, panneaux */
-  --bg-secondary: #eaf2fb; /* fonds secondaires, en-têtes de tableau */
+  --bg-secondary: #dbe9fa; /* fonds secondaires, en-têtes de tableau */
   --bg-input:   #f4f8fc;   /* fond des champs de saisie */
   --bg-hover:   #e2eef8;   /* survol d'une ligne */
 
