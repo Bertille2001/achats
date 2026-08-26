@@ -10,9 +10,9 @@ const fmt = (d: string) => new Date(d).toLocaleString('fr-FR', { day:'2-digit', 
 
 function Stat({ label, value, color = '#0B3C7A' }: { label: string; value: number; color?: string }) {
   return (
-    <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 1px 4px rgba(11,60,122,0.05)', padding: '14px 16px' }}>
-      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 6 }}>{label}</div>
-      <div style={{ fontSize: 25.5, fontWeight: 600, color }}>{value}</div>
+    <div className="carte" style={{ padding: '15px 17px', borderLeft: `4px solid ${color}` }}>
+      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' as const, letterSpacing: 0.4, marginBottom: 8 }}>{label}</div>
+      <div style={{ fontSize: 27, fontWeight: 700, color }}>{value}</div>
     </div>
   )
 }
@@ -62,14 +62,16 @@ export default function DashboardPage() {
 
   return (
     <>
-      <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', background: 'var(--bg-primary)' }}>
-        <div style={{ fontSize: 16.5, fontWeight: 600, color: '#0B3C7A' }}>Bonjour, {utilisateur?.prenom}</div>
-        <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
-          {role === 'demandeur' && 'Résumé de vos demandes d\'achat'}
-          {role === 'responsable' && 'Demandes en attente de votre validation'}
-          {role === 'daf' && 'Demandes en attente de votre approbation'}
-          {role === 'acheteur' && 'Demandes approuvées à traiter'}
-          {role === 'admin' && 'Vue globale du système'}
+      <div className="page-header">
+        <div>
+          <h1>Bonjour, {utilisateur?.prenom}</h1>
+          <div className="page-sub">
+            {role === 'demandeur' && 'Résumé de vos demandes d\'achat'}
+            {role === 'responsable' && 'Demandes en attente de votre validation'}
+            {role === 'daf' && 'Demandes en attente de votre approbation'}
+            {role === 'acheteur' && 'Demandes approuvées à traiter'}
+            {role === 'admin' && 'Vue globale du système'}
+          </div>
         </div>
       </div>
 
@@ -77,7 +79,7 @@ export default function DashboardPage() {
 
         {/* Votre rôle dans le circuit */}
         {role && ROLE_EXPLICATIONS[role] && (
-          <div style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 1px 4px rgba(11,60,122,0.05)', padding: '12px 14px', marginBottom: 16 }}>
+          <div className="carte" style={{ borderLeft: '4px solid #0B3C7A', padding: '12px 16px', marginBottom: 16 }}>
             <div style={{ fontSize: 11.5, fontWeight: 600, color: '#0B3C7A', textTransform: 'uppercase' as const, letterSpacing: '1px', marginBottom: 4 }}>Votre rôle dans le circuit</div>
             <div style={{ fontSize: 13.5, color: '#1a2733', lineHeight: 1.5 }}>{ROLE_EXPLICATIONS[role]}</div>
           </div>
@@ -86,19 +88,19 @@ export default function DashboardPage() {
         {/* Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginBottom: 18 }}>
           {(role === 'demandeur' || role === 'admin') && <>
-            <Stat label="Demandes ouvertes" value={ouvertes} />
-            <Stat label="En cours de validation" value={enCours} color="#0B3C7A" />
-            <Stat label="En traitement" value={approuvees} color="#0B3C7A" />
-            <Stat label="Reçues" value={recues} color="#0B3C7A" />
+            <Stat label="Demandes ouvertes" value={ouvertes} color="#0B3C7A" />
+            <Stat label="En cours de validation" value={enCours} color="#d68910" />
+            <Stat label="En traitement" value={approuvees} color="#8e5cd9" />
+            <Stat label="Reçues" value={recues} color="#0e7c86" />
           </>}
           {(role === 'responsable' || role === 'daf') && <>
-            <Stat label="À valider" value={aValider.length} color="#0B3C7A" />
+            <Stat label="À valider" value={aValider.length} color="#d68910" />
             <Stat label="Urgentes" value={urgentes} color="#a32d2d" />
-            <Stat label="Mes demandes" value={mesDa.length} />
+            <Stat label="Mes demandes" value={mesDa.length} color="#0B3C7A" />
           </>}
           {role === 'acheteur' && <>
-            <Stat label="DA approuvées" value={aValider.length} color="#0B3C7A" />
-            <Stat label="Mes demandes" value={mesDa.length} />
+            <Stat label="DA approuvées" value={aValider.length} color="#1e8f5f" />
+            <Stat label="Mes demandes" value={mesDa.length} color="#0B3C7A" />
           </>}
         </div>
 

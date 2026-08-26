@@ -220,9 +220,11 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div onClick={() => setMenuMobileOuvert(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', zIndex: 90 }} />
       )}
 
-      {/* SIDEBAR */}
+      {/* SIDEBAR — fond marine plein (couleur de marque), pour que la nav se
+          détache franchement du contenu blanc plutôt que de s'y fondre. */}
       <aside className="no-print" style={{
-        width: 200, minWidth: 200, background: 'var(--bg-primary)', borderRight: '1px solid #e3e9f1',
+        width: 208, minWidth: 208,
+        background: 'linear-gradient(180deg, #0B2C55, #0B3C7A)',
         display: 'flex', flexDirection: 'column',
         ...(estMobile ? {
           position: 'fixed', top: 0, left: 0, height: '100vh', zIndex: 95,
@@ -233,10 +235,12 @@ export default function Layout({ children }: { children: ReactNode }) {
         }),
       }}>
         {/* Logo */}
-        <div style={{ padding: '16px 16px 12px', borderBottom: '1px solid var(--border)' }}>
-          <img src="/logo_biasa.png" alt="Clinique BIASA" style={{ height: 28, objectFit: 'contain', display: 'block', marginBottom: 4 }} onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-          <div style={{ fontSize: 14.5, fontWeight: 600, color: '#0B3C7A' }}>Clinique BIASA</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 1 }}>Gestion des achats</div>
+        <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid rgba(255,255,255,0.12)' }}>
+          <div style={{ background: '#fff', borderRadius: 8, padding: '5px 9px', display: 'inline-block', marginBottom: 8 }}>
+            <img src="/logo_biasa.png" alt="Clinique BIASA" style={{ height: 22, objectFit: 'contain', display: 'block' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+          </div>
+          <div style={{ fontSize: 14.5, fontWeight: 600, color: '#fff' }}>Clinique BIASA</div>
+          <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.55)', marginTop: 1 }}>Gestion des achats</div>
         </div>
 
         {/* Nav */}
@@ -286,7 +290,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
           {estAdmin && (
             <>
-              <div style={{ fontSize: 10.5, color: '#c4c4be', padding: '12px 10px 4px', letterSpacing: '0.8px', textTransform: 'uppercase' as const }}>Administration</div>
+              <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.4)', padding: '14px 10px 5px', letterSpacing: '0.8px', textTransform: 'uppercase' as const }}>Administration</div>
               <NavItem to="/admin" label="Tableau de bord" icone="accueil" />
               <NavItem to="/admin/toutes-da" label="Toutes les DA / Rapports" icone="graphique" />
               <NavItem to="/gestion-users" label="Utilisateurs" icone="utilisateurs" badge={nbMdpOublies > 0 ? nbMdpOublies : undefined} badgeCouleur="#c0392b" />
@@ -299,18 +303,18 @@ export default function Layout({ children }: { children: ReactNode }) {
         </nav>
 
         {/* User + déconnexion — toujours visible grâce au sticky */}
-        <div style={{ padding: '10px 12px', borderTop: '1px solid #eef2f7' }}>
+        <div style={{ padding: '12px 12px', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
           {/* Badge messages dans le profil si non lus */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 10 }}>
             <div style={{ position: 'relative' as const, flexShrink: 0 }}>
-              <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#eef2f7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11.5, fontWeight: 600, color: '#0B3C7A' }}>{initiales}</div>
+              <div className="avatar-rond" style={{ width: 30, height: 30, background: '#fff', color: '#0B3C7A' }}>{initiales}</div>
               {nbMessages > 0 && (
-                <span style={{ position: 'absolute' as const, top: -3, right: -3, background: '#c0392b', color: '#fff', fontSize: 9, fontWeight: 700, width: 14, height: 14, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #fff' }}>{nbMessages > 9 ? '9+' : nbMessages}</span>
+                <span style={{ position: 'absolute' as const, top: -3, right: -3, background: '#e24b4a', color: '#fff', fontSize: 9, fontWeight: 700, width: 14, height: 14, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid #0B3C7A' }}>{nbMessages > 9 ? '9+' : nbMessages}</span>
               )}
             </div>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 500, color: '#0B3C7A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{utilisateur?.prenom} {utilisateur?.nom}</div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-muted)', textTransform: 'capitalize' as const }}>{utilisateur?.role}</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{utilisateur?.prenom} {utilisateur?.nom}</div>
+              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.55)', textTransform: 'capitalize' as const }}>{utilisateur?.role}</div>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
@@ -320,9 +324,9 @@ export default function Layout({ children }: { children: ReactNode }) {
               style={{
                 flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
                 padding: '7px 4px', fontSize: 11, fontWeight: 500,
-                border: `1px solid ${sonActif ? 'rgba(11,60,122,0.28)' : 'var(--border)'}`, borderRadius: 7,
-                background: sonActif ? 'var(--bg-secondary)' : 'transparent',
-                color: sonActif ? 'var(--accent)' : 'var(--text-muted)',
+                border: `1px solid ${sonActif ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.16)'}`, borderRadius: 7,
+                background: sonActif ? 'rgba(255,255,255,0.14)' : 'transparent',
+                color: sonActif ? '#fff' : 'rgba(255,255,255,0.55)',
                 cursor: 'pointer',
               }}
             >
@@ -337,9 +341,9 @@ export default function Layout({ children }: { children: ReactNode }) {
                 style={{
                   flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5,
                   padding: '7px 4px', fontSize: 11, fontWeight: 500,
-                  border: `1px solid ${etatNotifs === 'actives' ? 'rgba(11,60,122,0.28)' : 'var(--border)'}`, borderRadius: 7,
-                  background: etatNotifs === 'actives' ? 'var(--bg-secondary)' : 'transparent',
-                  color: etatNotifs === 'actives' ? 'var(--accent)' : 'var(--text-muted)',
+                  border: `1px solid ${etatNotifs === 'actives' ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.16)'}`, borderRadius: 7,
+                  background: etatNotifs === 'actives' ? 'rgba(255,255,255,0.14)' : 'transparent',
+                  color: etatNotifs === 'actives' ? '#fff' : 'rgba(255,255,255,0.55)',
                   cursor: chargementNotifs ? 'wait' : 'pointer',
                 }}
               >
@@ -353,8 +357,8 @@ export default function Layout({ children }: { children: ReactNode }) {
             style={{
               width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               padding: '7px 8px', fontSize: 12, fontWeight: 500,
-              border: '1px solid var(--border)', borderRadius: 7,
-              background: 'transparent', cursor: 'pointer', color: '#a3403d',
+              border: '1px solid rgba(255,255,255,0.16)', borderRadius: 7,
+              background: 'transparent', cursor: 'pointer', color: '#ff9d97',
             }}
           >
             <IconLogOut />
@@ -508,15 +512,15 @@ function NavItem({ to, label, icone, badge, badgeCouleur = '#e24b4a', exact }: {
       to={to}
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '7px 10px', fontSize: 13.5, borderRadius: 6,
-        color: isActive ? '#0B3C7A' : '#5e6f85',
-        fontWeight: isActive ? 500 : 400,
-        background: isActive ? '#d6e8f6' : 'transparent',
+        padding: '8px 10px', fontSize: 13.5, borderRadius: 7,
+        color: isActive ? '#fff' : 'rgba(255,255,255,0.62)',
+        fontWeight: isActive ? 600 : 400,
+        background: isActive ? 'rgba(255,255,255,0.14)' : 'transparent',
         textDecoration: 'none', margin: '1px 0', gap: 8,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-        <span style={{ color: isActive ? '#0B3C7A' : '#8592a6', display: 'flex' }}><NavIcon nom={icone} /></span>
+        <span style={{ color: isActive ? '#fff' : 'rgba(255,255,255,0.5)', display: 'flex' }}><NavIcon nom={icone} /></span>
         <span>{label}</span>
       </div>
       {badge != null && badge > 0 && (

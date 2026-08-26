@@ -43,7 +43,7 @@ const fmtMois = (cle: string) => {
 const fmtD = (d: string) => new Date(d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' })
 
 const tdS: React.CSSProperties = { fontSize: 13.5, padding: '8px 12px', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' as const }
-const card: React.CSSProperties = { background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', marginBottom: 12 }
+const card: React.CSSProperties = { background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: 'var(--shadow-card)', overflow: 'hidden', marginBottom: 12 }
 const cardHead: React.CSSProperties = { padding: '11px 14px', borderBottom: '1px solid var(--border)', fontSize: 13.5, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }
 
 export default function AdminDashboardPage() {
@@ -72,27 +72,29 @@ export default function AdminDashboardPage() {
 
   return (
     <>
-      <div style={{ padding: '11px 18px', borderBottom: '1px solid var(--border)', background: 'var(--bg-primary)' }}>
-        <div style={{ fontSize: 15.5, fontWeight: 500 }}>Tableau de bord</div>
-        <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 1 }}>Vue d'ensemble du {new Date().toLocaleDateString('fr-FR')}</div>
+      <div className="page-header">
+        <div>
+          <h1>Tableau de bord</h1>
+          <div className="page-sub">Vue d'ensemble du {new Date().toLocaleDateString('fr-FR')}</div>
+        </div>
       </div>
 
-      <div style={{ padding: '16px 18px', overflow: 'auto' }}>
+      <div style={{ padding: '18px 20px', overflow: 'auto' }}>
 
         {/* Stats */}
-        <div className="grid-6" style={{ display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 10, marginBottom: 14 }}>
+        <div className="grid-6" style={{ display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 10, marginBottom: 16 }}>
           {[
-            { label: 'Utilisateurs actifs', value: stats?.total_users ?? 0, sub: '' },
-            { label: 'Demandes ouvertes', value: Math.max(0, (stats?.total_da ?? 0) - (stats?.da_recues ?? 0) - (stats?.da_rejetees ?? 0)), sub: 'en cours' },
-            { label: 'En attente', value: stats?.da_attente ?? 0, sub: 'validation requise' },
-            { label: 'Approuvées', value: stats?.da_approuvees ?? 0, sub: '' },
-            { label: 'Reçues', value: stats?.da_recues ?? 0, sub: '' },
-            { label: 'Rejetées', value: stats?.da_rejetees ?? 0, sub: '' },
+            { label: 'Utilisateurs actifs', value: stats?.total_users ?? 0, sub: '', color: '#0B3C7A' },
+            { label: 'Demandes ouvertes', value: Math.max(0, (stats?.total_da ?? 0) - (stats?.da_recues ?? 0) - (stats?.da_rejetees ?? 0)), sub: 'en cours', color: '#0e7c86' },
+            { label: 'En attente', value: stats?.da_attente ?? 0, sub: 'validation requise', color: '#d68910' },
+            { label: 'Approuvées', value: stats?.da_approuvees ?? 0, sub: '', color: '#8e5cd9' },
+            { label: 'Reçues', value: stats?.da_recues ?? 0, sub: '', color: '#1e8f5f' },
+            { label: 'Rejetées', value: stats?.da_rejetees ?? 0, sub: '', color: '#c0392b' },
           ].map(s => (
-            <div key={s.label} style={{ background: 'var(--bg-secondary)', borderRadius: 8, padding: '12px 14px' }}>
-              <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginBottom: 3 }}>{s.label}</div>
-              <div style={{ fontSize: 23.5, fontWeight: 500 }}>{s.value}</div>
-              {s.sub && <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginTop: 2 }}>{s.sub}</div>}
+            <div key={s.label} className="carte" style={{ borderLeft: `4px solid ${s.color}`, padding: '13px 14px' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' as const, letterSpacing: 0.4, marginBottom: 6 }}>{s.label}</div>
+              <div style={{ fontSize: 22, fontWeight: 700, color: s.color }}>{s.value}</div>
+              {s.sub && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{s.sub}</div>}
             </div>
           ))}
         </div>
