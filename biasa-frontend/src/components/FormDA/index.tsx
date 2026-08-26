@@ -4,7 +4,7 @@ import { useAuthStore } from '../../store/auth'
 import type { DemandeAchatForm, LigneDAForm, TypeDA, MotifDA, UrgenceDA } from '../../types'
 import { LABEL_TYPE_DA } from '../../types'
 import client from '../../api/client'
-import { afficherAlerte } from '../../store/modal'
+import { afficherAlerte, messageErreur } from '../../store/modal'
 
 const ligneVide = (n: number): LigneDAForm => ({
   numero_ligne: n, designation: '', quantite: 1, unite: '',
@@ -189,7 +189,7 @@ export default function FormDA({ onClose, onSuccess, valeurInitiale, onSubmit: o
         onSuccess?.()
       }
     } catch (e: any) {
-      afficherAlerte(e.response?.data?.detail || 'Erreur lors de la soumission')
+      afficherAlerte(messageErreur(e, 'Erreur lors de la soumission'))
     } finally {
       setLoading(false)
       setLoadingBrouillon(false)

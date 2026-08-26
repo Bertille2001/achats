@@ -4,7 +4,7 @@ import { Navigate } from 'react-router-dom'
 import { pharmacieApi } from '../../api/demandes'
 import client from '../../api/client'
 import type { SortiePharmacie, SortiePharmacieForm, LigneSortiePharmacieForm } from '../../types'
-import { afficherAlerte, demanderConfirmation } from '../../store/modal'
+import { afficherAlerte, demanderConfirmation, messageErreur } from '../../store/modal'
 
 const fmtD = (d: string) => new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const aujourdhui = () => new Date().toISOString().slice(0, 16)
@@ -111,7 +111,7 @@ export default function PharmaciePage() {
       setShowForm(false)
       charger()
     } catch (e: any) {
-      afficherAlerte(e.response?.data?.detail || "Erreur lors de l'enregistrement")
+      afficherAlerte(messageErreur(e, "Erreur lors de l'enregistrement"))
     } finally {
       setSaving(false)
     }
@@ -123,7 +123,7 @@ export default function PharmaciePage() {
       await pharmacieApi.supprimer(id)
       charger()
     } catch (e: any) {
-      afficherAlerte(e.response?.data?.detail || 'Erreur lors de la suppression')
+      afficherAlerte(messageErreur(e, 'Erreur lors de la suppression'))
     }
   }
 

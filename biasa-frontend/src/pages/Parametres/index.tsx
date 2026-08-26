@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import client from '../../api/client'
-import { afficherAlerte, demanderConfirmation } from '../../store/modal'
+import { afficherAlerte, demanderConfirmation, messageErreur } from '../../store/modal'
 
 const CATEGORIES = [
   { key: 'service', label: 'Services' },
@@ -66,7 +66,7 @@ export default function ParametresPage() {
       setNouvelle('')
       charger(categorie)
     } catch (e: any) {
-      afficherAlerte(e.response?.data?.detail || 'Erreur')
+      afficherAlerte(messageErreur(e))
     }
   }
 

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { authApi } from '../../api/auth'
 import { useAuthStore } from '../../store/auth'
+import { messageErreur } from '../../store/modal'
 
 export default function ChangerMotDePassePage() {
   const { utilisateur, token, isAuthenticated, setAuth } = useAuthStore()
@@ -27,7 +28,7 @@ export default function ChangerMotDePassePage() {
       if (token) setAuth(updated, token)
       navigate('/')
     } catch (e: any) {
-      setErreur(e.response?.data?.detail || 'Erreur lors du changement de mot de passe')
+      setErreur(messageErreur(e, 'Erreur lors du changement de mot de passe'))
     } finally {
       setLoading(false)
     }

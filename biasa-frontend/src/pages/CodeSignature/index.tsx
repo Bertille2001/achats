@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { authApi } from '../../api/auth'
 import { useAuthStore } from '../../store/auth'
+import { messageErreur } from '../../store/modal'
 
 export default function CodeSignaturePage() {
   const { utilisateur, token, isAuthenticated, setAuth } = useAuthStore()
@@ -30,7 +31,7 @@ export default function CodeSignaturePage() {
       setSucces('Code de signature enregistré.')
       setMotDePasse(''); setNouveau(''); setConfirmation('')
     } catch (e: any) {
-      setErreur(e.response?.data?.detail || "Erreur lors de l'enregistrement")
+      setErreur(messageErreur(e, "Erreur lors de l'enregistrement"))
     } finally {
       setLoading(false)
     }

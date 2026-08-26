@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { authApi } from '../../api/auth'
+import { messageErreur } from '../../store/modal'
 
 export default function ReinitialiserMotDePassePage() {
   const [params] = useSearchParams()
@@ -24,7 +25,7 @@ export default function ReinitialiserMotDePassePage() {
       setSucces(true)
       setTimeout(() => navigate('/login'), 2000)
     } catch (e: any) {
-      setErreur(e.response?.data?.detail || 'Lien invalide ou expiré.')
+      setErreur(messageErreur(e, 'Lien invalide ou expiré.'))
     } finally {
       setLoading(false)
     }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import client from '../../api/client'
-import { afficherAlerte } from '../../store/modal'
+import { afficherAlerte, messageErreur } from '../../store/modal'
 
 export default function ConfigEmailPage() {
   const [form, setForm] = useState({
@@ -21,7 +21,7 @@ export default function ConfigEmailPage() {
       await client.post('/admin/config-email', form)
       setMsg('Configuration sauvegardée. Redémarrez le serveur pour appliquer.')
     } catch (e: any) {
-      setMsg(e.response?.data?.detail || 'Erreur lors de la sauvegarde')
+      setMsg(messageErreur(e, 'Erreur lors de la sauvegarde'))
     } finally {
       setSaving(false)
     }
@@ -35,7 +35,7 @@ export default function ConfigEmailPage() {
       await client.post('/admin/test-email', { email: testEmail, ...form })
       setMsg(`Email de test envoyé à ${testEmail}`)
     } catch (e: any) {
-      setMsg(e.response?.data?.detail || 'Erreur lors de l\'envoi')
+      setMsg(messageErreur(e, "Erreur lors de l'envoi"))
     } finally {
       setTesting(false)
     }

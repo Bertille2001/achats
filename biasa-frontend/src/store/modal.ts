@@ -47,3 +47,27 @@ export function afficherAlerte(message: string, titre = 'Information'): Promise<
 export function demanderConfirmation(message: string, titre = 'Confirmation'): Promise<boolean> {
   return ouvrir('confirm', message, titre)
 }
+
+// Extrait un message d'erreur affichable (string) depuis une erreur Axios.
+// Le backend renvoie deux formats différents selon le cas :
+//  - nos erreurs "métier" (HTTPException) : { detail: "un message texte" }
+//  - les erreurs de validation Pydantic/FastAPI (422) : { detail: [{type, loc,
+//    msg, input, ctx}, ...] } — une LISTE d'objets, pas une chaîne.
+// Passer directement `detail` à afficherAlerte() plantait toute la page en
+// écran blanc dans le second cas (React ne peut pas afficher un objet comme
+// enfant). Cette fonction ramène toujours une chaîne de caractères lisible.
+export function messageErreur(e: any, repli = 'Erreur'): string {
+  const detail = e?.response?.data?.detail
+  if (typeof detail === 'string' && detail.trim()) return detail
+  if (Array.isArray(detail) && detail.length > 0) {
+    return detail
+      .map((d: any) => {
+        if (typeof d === 'string') return d
+        const champ = Array.isArray(d?.loc) ? d.loc[d.loc.length - 1] : null
+        return champ ? `${champ} : ${d?.msg ?? 'valeur invalide'}` : (d?.msg ?? 'valeur invalide')
+      })
+      .join(' — ')
+  }
+  if (typeof e?.message === 'string' && e.message) return e.message
+  return repli
+}

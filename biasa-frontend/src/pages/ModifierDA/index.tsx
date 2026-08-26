@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { demandesApi } from '../../api/demandes'
 import FormDA from '../../components/FormDA'
+import { messageErreur } from '../../store/modal'
 import type { DemandeAchat } from '../../types'
 
 export default function ModifierDAPage() {
@@ -78,7 +79,7 @@ export default function ModifierDAPage() {
                 navigate(`/demandes/${id}`)
               }
             } catch (e: any) {
-              setErreur(e.response?.data?.detail || 'Erreur lors de l\'enregistrement')
+              setErreur(messageErreur(e, "Erreur lors de l'enregistrement"))
             }
           }}
           labelBouton={da.statut === 'rejetee' ? 'Corriger et renvoyer' : 'Enregistrer les modifications'}

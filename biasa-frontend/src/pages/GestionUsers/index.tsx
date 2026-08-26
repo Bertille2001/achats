@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import client from '../../api/client'
-import { afficherAlerte, demanderConfirmation } from '../../store/modal'
+import { afficherAlerte, demanderConfirmation, messageErreur } from '../../store/modal'
 
 type Role = 'demandeur' | 'responsable' | 'daf' | 'acheteur' | 'admin' | 'pharmacien'
 
@@ -116,7 +116,7 @@ export default function GestionUsersPage() {
       setShowModal(false)
       charger()
     } catch (e: any) {
-      afficherAlerte(e.response?.data?.detail || 'Erreur')
+      afficherAlerte(messageErreur(e))
     } finally {
       setSaving(false)
     }

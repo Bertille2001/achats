@@ -6,7 +6,7 @@ import type { DemandeAchat, FichierDA } from '../../types'
 import { URGENCE_LABELS, MOTIF_LABELS, ACTION_LABELS, URGENCE_COLORS, LABEL_TYPE_DA } from '../../types'
 import client from '../../api/client'
 import StatutBadge from '../../components/StatutBadge'
-import { afficherAlerte } from '../../store/modal'
+import { afficherAlerte, messageErreur } from '../../store/modal'
 
 const fmt = (d: string) => new Date(d).toLocaleString('fr-FR')
 const fmtD = (d: string) => new Date(d).toLocaleDateString('fr-FR')
@@ -256,7 +256,7 @@ export default function DetailDAPage() {
       // changement de page.
       window.dispatchEvent(new Event('biasa:refresh-badges'))
     }
-    catch (e: any) { afficherAlerte(e.response?.data?.detail || 'Erreur') }
+    catch (e: any) { afficherAlerte(messageErreur(e)) }
     finally { setAl(false) }
   }
 
@@ -273,7 +273,7 @@ export default function DetailDAPage() {
       const f = await demandesApi.uploadFichier(da.id, file)
       setDa({ ...da, fichiers: [...da.fichiers, f] })
     } catch (e: any) {
-      afficherAlerte(e.response?.data?.detail || "Erreur lors de l'envoi du fichier")
+      afficherAlerte(messageErreur(e, "Erreur lors de l'envoi du fichier"))
     } finally {
       setUploadEnCours(null)
     }
@@ -338,7 +338,7 @@ export default function DetailDAPage() {
       localStorage.setItem(`messages_vus_${updated.id}`, String(updated.messages.length))
       window.dispatchEvent(new Event('biasa:refresh-badges'))
     } catch (e: any) {
-      afficherAlerte(e.response?.data?.detail || 'Erreur lors de l\'envoi du message')
+      afficherAlerte(messageErreur(e, "Erreur lors de l'envoi du message"))
     } finally {
       setEnvoiMessage(false)
     }
