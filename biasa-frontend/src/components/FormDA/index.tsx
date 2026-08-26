@@ -281,8 +281,13 @@ export default function FormDA({ onClose, onSuccess, valeurInitiale, onSubmit: o
                 <datalist id="ac-services">{services.map(s => <option key={s} value={s} />)}</datalist>
               </FL>
               <FL label="Poste / Fonction">
-                <input value={form.poste_fonction} onChange={e => set('poste_fonction', e.target.value)} list="ac-postes" style={inpStyle} placeholder="Ex : Infirmier chef" />
-                <datalist id="ac-postes">{postes.map(p => <option key={p} value={p} />)}</datalist>
+                <select value={form.poste_fonction} onChange={e => set('poste_fonction', e.target.value)} style={inpStyle}>
+                  <option value="">— Choisir —</option>
+                  {/* Si le poste actuel n'est pas (encore) dans la liste officielle,
+                      on l'affiche quand même pour ne pas l'effacer silencieusement. */}
+                  {form.poste_fonction && !postes.includes(form.poste_fonction) && <option value={form.poste_fonction}>{form.poste_fonction}</option>}
+                  {postes.map(p => <option key={p} value={p}>{p}</option>)}
+                </select>
               </FL>
             </div>
 

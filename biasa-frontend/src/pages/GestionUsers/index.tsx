@@ -294,8 +294,13 @@ export default function GestionUsersPage() {
                   <datalist id="services-list">{services.map(s => <option key={s} value={s} />)}</datalist>
                 </Field>
                 <Field label="Poste / Fonction">
-                  <input style={inp} value={form.poste} onChange={e => set('poste', e.target.value)} list="postes-list" />
-                  <datalist id="postes-list">{postes.map(p => <option key={p} value={p} />)}</datalist>
+                  <select style={inp} value={form.poste} onChange={e => set('poste', e.target.value)}>
+                    <option value="">— Choisir —</option>
+                    {/* Si le poste actuel n'est pas (encore) dans la liste officielle,
+                        on l'affiche quand même pour ne pas l'effacer silencieusement. */}
+                    {form.poste && !postes.includes(form.poste) && <option value={form.poste}>{form.poste}</option>}
+                    {postes.map(p => <option key={p} value={p}>{p}</option>)}
+                  </select>
                 </Field>
               </div>
               <Field label="Rôle">
