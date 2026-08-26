@@ -104,18 +104,16 @@ export default function MesDemandesPage() {
 
   return (
     <>
-      <div style={{ padding: '11px 18px', borderBottom: '1px solid var(--border)', background: 'var(--bg-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' as const, gap: 10 }}>
+      <div className="page-header">
         <div>
-          <div style={{ fontSize: 15.5, fontWeight: 500 }}>{vueMessagerie ? 'Messagerie' : "Mes demandes d'achat"}</div>
-          <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 1 }}>
+          <h1>{vueMessagerie ? 'Messagerie' : "Mes demandes d'achat"}</h1>
+          <div className="page-sub">
             {vueMessagerie
               ? `${demandesFiltrees.length} demande(s) avec des messages`
               : demandes.length > 0 ? `${demandesFiltrees.length} / ${demandes.length} demande(s)` : 'Vous voyez uniquement vos demandes'}
           </div>
         </div>
-        <button onClick={() => setShowForm(true)} style={{ padding: '6px 14px', background: '#0B3C7A', color: '#fff', border: 'none', borderRadius: 6, fontSize: 13.5, fontWeight: 500, cursor: 'pointer' }}>
-          + Nouvelle demande
-        </button>
+        <button onClick={() => setShowForm(true)} className="btn btn-primary">+ Nouvelle demande</button>
       </div>
 
       <div style={{ padding: '12px 18px 0', display: 'flex', gap: 8, flexWrap: 'wrap' as const, alignItems: 'center' }}>
@@ -144,21 +142,21 @@ export default function MesDemandesPage() {
       </div>
 
       <div style={{ padding: '16px 18px', flex: 1 }}>
-        <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div className="carte" style={{ overflow: 'hidden' }}>
           {loading
             ? <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 14.5 }}>Chargement…</div>
             : demandesFiltrees.length === 0
               ? <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 14.5 }}>Aucune demande ne correspond à ces filtres.</div>
               : <>
                   <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse' as const }}>
+                    <table className="tbl">
                       <thead>
-                        <tr style={{ background: 'var(--bg-secondary)' }}>
+                        <tr>
                           {(vueMessagerie
                             ? ['N° DA','Dernier message','Statut','']
                             : ['N° DA','Date','Type','Motif','Urgence','Statut','Fichiers','']
                           ).map(h => (
-                            <th key={h} style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--text-secondary)', textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>{h}</th>
+                            <th key={h}>{h}</th>
                           ))}
                         </tr>
                       </thead>

@@ -40,10 +40,9 @@ const ROLE_LABELS: Record<Role, string> = {
   demandeur: 'Demandeur', responsable: 'Directeur des Opérations et des Services (DOS)', daf: 'Directeur Administratif et Financier (DAF)',
   acheteur: 'Acheteur', pharmacien: 'Pharmacien', admin: 'Admin',
 }
-
-const tdS: React.CSSProperties = {
-  fontSize: 13.5, padding: '9px 12px',
-  borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' as const,
+const ROLE_COLORS: Record<Role, string> = {
+  demandeur: '#647186', responsable: '#8e5cd9', daf: '#d68910',
+  acheteur: '#0e7c86', pharmacien: '#c0398f', admin: '#0B3C7A',
 }
 
 const inp: React.CSSProperties = {
@@ -156,20 +155,18 @@ export default function GestionUsersPage() {
 
   return (
     <>
-      <div style={{ padding: '11px 18px', borderBottom: '1px solid var(--border)', background: 'var(--bg-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div className="page-header">
         <div>
-          <div style={{ fontSize: 15.5, fontWeight: 500 }}>Gestion des utilisateurs</div>
-          <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 1 }}>{users.length} compte(s) enregistré(s)</div>
+          <h1>Gestion des utilisateurs</h1>
+          <div className="page-sub">{users.length} compte{users.length > 1 ? 's' : ''} enregistré{users.length > 1 ? 's' : ''}</div>
         </div>
-        <button onClick={ouvrirCreation} style={{ padding: '6px 14px', background: '#0B3C7A', color: '#fff', border: 'none', borderRadius: 6, fontSize: 13.5, fontWeight: 500, cursor: 'pointer' }}>
-          + Nouvel utilisateur
-        </button>
+        <button onClick={ouvrirCreation} className="btn btn-primary">+ Nouvel utilisateur</button>
       </div>
 
-      <div style={{ padding: '16px 18px' }}>
+      <div style={{ padding: '20px 22px' }}>
         {/* Demandes de mot de passe oublié en attente */}
         {mdpOublies.length > 0 && (
-          <div style={{ marginBottom: 14, border: '1px solid #f0b8b3', background: '#fcebeb', borderRadius: 8, padding: '11px 14px' }}>
+          <div className="carte" style={{ marginBottom: 16, border: '1px solid #f0b8b3', background: '#fcebeb', padding: '12px 16px' }}>
             <div style={{ fontSize: 13.5, fontWeight: 600, color: '#a32d2d', marginBottom: 6 }}>
               ⏳ {mdpOublies.length} demande{mdpOublies.length > 1 ? 's' : ''} de mot de passe oublié en attente
             </div>
@@ -180,7 +177,7 @@ export default function GestionUsersPage() {
                   <div key={m.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12.5, color: '#7a2020' }}>
                     <span><strong>{m.prenom} {m.nom}</strong> ({m.username}){m.service ? ` · ${m.service}` : ''} — {fmtRelatif(m.demande_le)}</span>
                     {u && (
-                      <button onClick={() => ouvrirEdition(u)} style={{ padding: '3px 9px', fontSize: 12, border: '1px solid #d99', borderRadius: 5, background: '#fff', cursor: 'pointer', color: '#a32d2d', fontWeight: 500 }}>
+                      <button onClick={() => ouvrirEdition(u)} className="btn btn-sm" style={{ border: '1px solid #d99', background: '#fff', color: '#a32d2d' }}>
                         Réinitialiser
                       </button>
                     )}
@@ -192,7 +189,7 @@ export default function GestionUsersPage() {
         )}
 
         {/* Recherche */}
-        <div style={{ marginBottom: 12 }}>
+        <div style={{ marginBottom: 14 }}>
           <input
             placeholder="Rechercher par nom, identifiant, service, rôle…"
             value={recherche}
@@ -201,53 +198,57 @@ export default function GestionUsersPage() {
           />
         </div>
 
-        <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div className="carte" style={{ overflow: 'hidden' }}>
           {loading ? (
             <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)' }}>Chargement…</div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' as const }}>
+              <table className="tbl">
                 <thead>
-                  <tr style={{ background: 'var(--bg-secondary)' }}>
+                  <tr>
                     {['Nom', "Nom d'utilisateur", 'Service', 'Poste', 'Rôle', 'Statut', ''].map(h => (
-                      <th key={h} style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--text-secondary)', textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>{h}</th>
+                      <th key={h}>{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {filtres.map(u => (
                     <tr key={u.id} style={{ opacity: u.actif ? 1 : 0.5 }}>
-                      <td style={tdS}>
-                        <span style={{ fontWeight: 500 }}>{u.prenom} {u.nom}</span>
-                        {mdpOublieParUser.has(u.id) && (
-                          <span title="Mot de passe oublié en attente" style={{ marginLeft: 6, fontSize: 11 }}>⏳</span>
-                        )}
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                          <div className="avatar-rond">{`${u.prenom?.[0] ?? ''}${u.nom?.[0] ?? ''}`.toUpperCase()}</div>
+                          <span style={{ fontWeight: 500 }}>{u.prenom} {u.nom}</span>
+                          {mdpOublieParUser.has(u.id) && (
+                            <span title="Mot de passe oublié en attente" style={{ fontSize: 11 }}>⏳</span>
+                          )}
+                        </div>
                       </td>
-                      <td style={tdS}>{u.username}</td>
-                      <td style={tdS}>{u.service || '-'}</td>
-                      <td style={tdS}>{u.poste || '-'}</td>
-                      <td style={tdS}>
-                        <span style={{ fontSize: 11.5, padding: '2px 7px', border: '1px solid var(--border)', borderRadius: 5, color: 'var(--text-secondary)' }}>
+                      <td>{u.username}</td>
+                      <td>{u.service || '-'}</td>
+                      <td>{u.poste || '-'}</td>
+                      <td>
+                        <span className="chip" style={{ color: ROLE_COLORS[u.role], borderColor: ROLE_COLORS[u.role] + '4d', background: ROLE_COLORS[u.role] + '1f' }}>
                           {ROLE_LABELS[u.role]}
                         </span>
                       </td>
-                      <td style={tdS}>
-                        <span style={{ fontSize: 11.5, color: u.actif ? '#27500a' : '#a32d2d' }}>
+                      <td>
+                        <span style={{ fontSize: 11.5, fontWeight: 600, color: u.actif ? '#1e8f5f' : '#a3403d', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: u.actif ? '#1e8f5f' : '#a3403d' }} />
                           {u.actif ? 'Actif' : 'Désactivé'}
                         </span>
                         {estVerrouille(u) && (
                           <div style={{ fontSize: 10.5, color: '#a32d2d', marginTop: 2 }}>Verrouillé</div>
                         )}
                       </td>
-                      <td style={tdS}>
-                        <div style={{ display: 'flex', gap: 5 }}>
-                          <button onClick={() => ouvrirEdition(u)} style={{ padding: '4px 8px', fontSize: 12.5, border: '1px solid var(--border)', borderRadius: 5, background: 'transparent', cursor: 'pointer', color: 'var(--text-secondary)' }}>Modifier</button>
+                      <td>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button onClick={() => ouvrirEdition(u)} className="btn btn-ghost btn-sm">Modifier</button>
                           {estVerrouille(u) && (
-                            <button onClick={() => deverrouiller(u)} style={{ padding: '4px 8px', fontSize: 12.5, border: '1px solid var(--border)', borderRadius: 5, background: 'transparent', cursor: 'pointer', color: '#0B3C7A' }}>Déverrouiller</button>
+                            <button onClick={() => deverrouiller(u)} className="btn btn-ghost btn-sm" style={{ color: 'var(--accent)' }}>Déverrouiller</button>
                           )}
                           {u.actif
-                            ? <button onClick={() => desactiver(u)} style={{ padding: '4px 8px', fontSize: 12.5, border: '1px solid var(--border)', borderRadius: 5, background: 'transparent', cursor: 'pointer', color: '#a32d2d' }}>Désactiver</button>
-                            : <button onClick={() => reactiver(u)} style={{ padding: '4px 8px', fontSize: 12.5, border: '1px solid var(--border)', borderRadius: 5, background: 'transparent', cursor: 'pointer', color: '#27500a' }}>Réactiver</button>
+                            ? <button onClick={() => desactiver(u)} className="btn btn-danger btn-sm">Désactiver</button>
+                            : <button onClick={() => reactiver(u)} className="btn btn-ghost btn-sm" style={{ color: '#1e8f5f' }}>Réactiver</button>
                           }
                         </div>
                       </td>
@@ -262,11 +263,11 @@ export default function GestionUsersPage() {
 
       {/* Modal création / édition */}
       {showModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
-          <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, width: '100%', maxWidth: 480 }}>
-            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 15.5, fontWeight: 500 }}>{editUser ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur'}</div>
-              <button onClick={() => setShowModal(false)} style={{ width: 26, height: 26, border: '1px solid var(--border)', borderRadius: 5, background: 'transparent', cursor: 'pointer', fontSize: 15.5, color: 'var(--text-secondary)' }}>×</button>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(11,44,79,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
+          <div className="carte" style={{ width: '100%', maxWidth: 480, boxShadow: 'var(--shadow-md)' }}>
+            <div style={{ padding: '15px 18px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 15.5, fontWeight: 600 }}>{editUser ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur'}</div>
+              <button onClick={() => setShowModal(false)} style={{ width: 26, height: 26, border: '1px solid var(--border)', borderRadius: 7, background: 'transparent', cursor: 'pointer', fontSize: 15.5, color: 'var(--text-secondary)' }}>×</button>
             </div>
 
             <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -279,7 +280,7 @@ export default function GestionUsersPage() {
               <Field label={editUser ? 'Nouveau mot de passe (laisser vide = inchangé)' : 'Mot de passe provisoire'}>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <input type="text" style={inp} value={form.mot_de_passe} onChange={e => set('mot_de_passe', e.target.value)} placeholder={editUser ? '••••••••' : ''} />
-                  <button type="button" onClick={genererMotDePasse} style={{ padding: '0 10px', fontSize: 12.5, border: '1px solid var(--border)', borderRadius: 6, background: 'transparent', cursor: 'pointer', color: 'var(--text-secondary)', whiteSpace: 'nowrap' as const }}>Générer</button>
+                  <button type="button" onClick={genererMotDePasse} className="btn btn-ghost" style={{ padding: '0 12px' }}>Générer</button>
                 </div>
                 {!editUser && (
                   <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginTop: 4 }}>
@@ -304,9 +305,9 @@ export default function GestionUsersPage() {
               </Field>
             </div>
 
-            <div style={{ padding: '11px 16px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end', gap: 7 }}>
-              <button onClick={() => setShowModal(false)} style={{ padding: '6px 14px', fontSize: 13.5, border: '1px solid var(--border)', borderRadius: 5, background: 'transparent', cursor: 'pointer', color: 'var(--text-secondary)' }}>Annuler</button>
-              <button onClick={sauvegarder} disabled={saving} style={{ padding: '6px 14px', fontSize: 13.5, border: 'none', borderRadius: 5, background: '#0B3C7A', color: '#fff', cursor: 'pointer', fontWeight: 500 }}>
+            <div style={{ padding: '12px 18px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button onClick={() => setShowModal(false)} className="btn btn-ghost">Annuler</button>
+              <button onClick={sauvegarder} disabled={saving} className="btn btn-primary">
                 {saving ? 'Enregistrement…' : 'Enregistrer'}
               </button>
             </div>

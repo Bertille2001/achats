@@ -196,10 +196,10 @@ export default function AValiderPage() {
 
   return (
     <>
-      <div style={{ padding: '11px 18px', borderBottom: '1px solid var(--border)', background: 'var(--bg-primary)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div className="page-header">
         <div>
-          <div style={{ fontSize: 15.5, fontWeight: 500 }}>{titre}</div>
-          <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 1 }}>{sousTitre}</div>
+          <h1>{titre}</h1>
+          <div className="page-sub">{sousTitre}</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {selection.size > 0 && (
@@ -249,7 +249,7 @@ export default function AValiderPage() {
       </div>
 
       <div style={{ padding: '16px 18px' }}>
-        <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+        <div className="carte" style={{ overflow: 'hidden' }}>
           {loading ? (
             <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 14.5 }}>Chargement…</div>
           ) : demandesFiltrees.length === 0 ? (
@@ -258,11 +258,11 @@ export default function AValiderPage() {
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' as const }}>
+            <table className="tbl">
               <thead>
-                <tr style={{ background: 'var(--bg-secondary)' }}>
+                <tr>
                   {statutCible && (
-                    <th style={{ padding: '8px 6px', borderBottom: '1px solid var(--border)', width: 20 }}>
+                    <th style={{ width: 20 }}>
                       {idsSelectionnables.length > 0 && (
                         <input type="checkbox" checked={toutSelectionne} onChange={toggleToutSelectionner} style={{ cursor: 'pointer' }} />
                       )}
@@ -272,7 +272,7 @@ export default function AValiderPage() {
                     ? ['', 'N° DA', 'Date', 'Demandeur', 'Service', 'Type', 'Urgence', 'Statut', 'Traitement', '']
                     : ['', 'N° DA', 'Date', 'Demandeur', 'Service', 'Type', 'Urgence', 'Statut', '']
                   ).map((h, i) => (
-                    <th key={i} style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--text-secondary)', textAlign: 'left', padding: '8px 12px', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}>{h}</th>
+                    <th key={i}>{h}</th>
                   ))}
                 </tr>
               </thead>
